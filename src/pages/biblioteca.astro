@@ -1,0 +1,243 @@
+---
+import { searchPhrase } from '../lib/babel';
+
+interface BookPage {
+  num: number;
+  title: string;
+  text: string;
+}
+
+interface Book {
+  id: string;
+  title: string;
+  author: string;
+  year: string;
+  summary: string;
+  coverUrl: string;
+  pages: BookPage[];
+}
+
+const books: Book[] = [
+  {
+    id: 'quijote',
+    title: 'Don Quijote de la Mancha',
+    author: 'Miguel de Cervantes',
+    year: '1605',
+    summary: 'La obra cumbre de la literatura española y la primera novela moderna. Narra las aventuras de Alonso Quijano y Sancho Panza por tierras de La Mancha.',
+    coverUrl: '/covers/quijote.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Capítulo I — De la condición y ejercicio del famoso hidalgo',
+        text: 'En un lugar de la Mancha, de cuyo nombre no quiero acordarme, no ha mucho tiempo que vivía un hidalgo de los de lanza en astillero, adarga antigua, rocín flaco y galgo corredor. Una olla de algo más vaca que carnero, salpicón las más noches, duelos y quebrantos los sábados, lantejas los viernes, algún palomino de añadidura los domingos, consumían las tres partes de su hacienda.',
+      },
+      {
+        num: 2,
+        title: 'Capítulo I — El ingenioso hidalgo pierde el juicio',
+        text: 'Es, pues, de saber que este sobredicho hidalgo, los ratos que estaba ocioso, que eran los más del año, se daba a leer libros de caballerías con tanta afición y gusto, que olvidó casi de todo punto el ejercicio de la caza, y aun la administración de su hacienda. En resolución, él se enfrascó tanto en su lectura, que se le pasaban las noches leyendo de claro en claro, y los días de turbio en turbio; y así, del poco dormir y del mucho leer, se le secó el celebro, de manera que vino a perder el juicio.',
+      },
+      {
+        num: 3,
+        title: 'Capítulo VIII — La aventura de los molinos de viento',
+        text: 'En esto, descubrieron treinta o cuarenta molinos de viento que hay en aquel campo, y así como don Quijote los vio, dijo a su escudero: La ventura va guiando nuestras cosas mejor de lo que acertáramos a desear; porque ves allí, amigo Sancho Panza, donde se descubren treinta, o pocos más, desaforados gigantes, con quien pienso hacer batalla y quitarles a todos las vidas, con cuyos despojos comenzaremos a enriquecer.',
+      },
+    ],
+  },
+  {
+    id: 'hamlet',
+    title: 'Hamlet',
+    author: 'William Shakespeare',
+    year: '1603',
+    summary: 'La tragedia más célebre del teatro inglés. El príncipe de Dinamarca duda entre la venganza, la razón y la existencia en su famoso monólogo.',
+    coverUrl: '/covers/hamlet.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Acto I, Escena I — La explanada ante el castillo de Elsinor',
+        text: 'Quien va ahí? Responded, deteneos y daos a conocer. Viva el rey! Bernardo? El mismo. Acudís puntualmente a vuestra hora. Acaban de dar las doce; vete a acostar, Francisco. Gracias por este relevo; hace un frío amargo y estoy dolido del corazón. Habéis tenido guardia tranquila? Ni un ratón se ha movido.',
+      },
+      {
+        num: 2,
+        title: 'Acto III, Escena I — El soliloquio',
+        text: 'Ser o no ser, esa es la cuestión: si es más noble para el alma soportar los golpes y flechas de la insultante fortuna, o tomar las armas contra un mar de calamidades y, haciéndoles frente, acabar con ellas. Morir, dormir; no más; y pensar que con un sueño damos fin al pesar del corazón y a los mil naturales choques que son herencia de la carne.',
+      },
+    ],
+  },
+  {
+    id: 'frankenstein',
+    title: 'Frankenstein o el moderno Prometeo',
+    author: 'Mary Shelley',
+    year: '1818',
+    summary: 'Considerada la primera novela de ciencia ficción moderna. Explora los límites de la ciencia, la creación de vida artificial y la responsabilidad moral.',
+    coverUrl: '/covers/frankenstein.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Carta I — Al norte de San Petersburgo',
+        text: 'Te alegrará saber que ningún desastre ha acompañado el comienzo de una empresa que tú contemplaste con tan malos augurios. Llegué aquí ayer, y mi primera tarea es asegurar a mi querida hermana mi bienestar y mi creciente confianza en el éxito de mi propósito. Ya me encuentro muy al norte de Londres, y mientras paseo por las calles de Petersburgo siento una brisa fría del norte jugar en mis mejillas.',
+      },
+      {
+        num: 2,
+        title: 'Capítulo V — La noche de noviembre',
+        text: 'Fue en una lúgubre noche de noviembre cuando contemplé el resultado de mis trabajos. Con una ansiedad que casi llegaba a la agonía, reuní a mi alrededor los instrumentos de vida para infundir una chispa de existencia en la cosa inanimada que yacía a mis pies. Era ya la una de la madrugada; la lluvia golpeaba lúgubremente los cristales y mi vela estaba casi consumida.',
+      },
+    ],
+  },
+  {
+    id: 'alicia',
+    title: 'Alicia en el país de las maravillas',
+    author: 'Lewis Carroll',
+    year: '1865',
+    summary: 'Clásico de la literatura fantástica lleno de juegos lógicos, paradojas matemáticas y sátira victoriana.',
+    coverUrl: '/covers/alicia.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Capítulo I — En la madriguera del conejo',
+        text: 'Alicia empezaba a cansarse de estar sentada con su hermana a la orilla del río sin tener nada que hacer: de vez en cuando se asomaba al libro que su hermana estaba leyendo, pero no tenía ni dibujos ni diálogos. Y de qué sirve un libro, pensó Alicia, sin dibujos ni diálogos? De repente pasó corriendo cerca de ella un Conejo Blanco de ojos rosados.',
+      },
+      {
+        num: 2,
+        title: 'Capítulo I — La caída por la madriguera',
+        text: 'O el pozo era muy profundo, o ella caía muy despacio, porque mientras descendía tuvo tiempo de sobra para mirar alrededor y preguntarse qué iba a pasar después. Primero intentó mirar hacia abajo para ver adónde iba, pero estaba demasiado oscuro para distinguir nada; luego miró las paredes del pozo y observó que estaban llenas de alacenas y estanterías para libros.',
+      },
+    ],
+  },
+  {
+    id: 'divina-comedia',
+    title: 'La Divina Comedia',
+    author: 'Dante Alighieri',
+    year: '1320',
+    summary: 'Poema épico fundamental del Renacimiento italiano que describe el viaje por el Infierno, el Purgatorio y el Paraíso.',
+    coverUrl: '/covers/divina-comedia.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Infierno, Canto I — La selva oscura',
+        text: 'En medio del camino de nuestra vida me encontré por una selva oscura, porque la recta vía estaba perdida. Ah, cuánto decir cómo era es cosa dura esta selva salvaje, áspera y fuerte, que en el pensamiento renueva el miedo! Tan amarga es que poco más es la muerte; mas para tratar del bien que allí encontré, diré de las otras cosas que he visto allí.',
+      },
+      {
+        num: 2,
+        title: 'Infierno, Canto III — La puerta del Infierno',
+        text: 'Por mí se va a la ciudad doliente, por mí se va al eterno dolor, por mí se va entre la perdida gente. La justicia movió a mi alto hacedor; hízome la divina potestad, la suma sabiduría y el primer amor. Antes de mí no hubo cosas creadas sino eternas, y yo eterna duro. Abandonad toda esperanza, los que entráis.',
+      },
+    ],
+  },
+  {
+    id: 'arte-guerra',
+    title: 'El arte de la guerra',
+    author: 'Sun Tzu',
+    year: 'Siglo V a. C.',
+    summary: 'Tratado militar clásico chino sobre estrategia, táctica y conocimiento del entorno, citado durante más de dos milenios.',
+    coverUrl: '/covers/arte-guerra.jpg',
+    pages: [
+      {
+        num: 1,
+        title: 'Capítulo I — Sobre la evaluación',
+        text: 'El arte de la guerra es de vital importancia para el Estado. Es una cuestión de vida o muerte, un camino hacia la seguridad o hacia la ruina. Por ello es un asunto que no puede descuidarse en ningún caso. Todo arte de la guerra se basa en el engaño. Por lo tanto, cuando seas capaz de atacar, debes parecer incapaz; cuando utilices tus fuerzas, debes parecer inactivo.',
+      },
+      {
+        num: 2,
+        title: 'Capítulo III — Sobre las proposiciones de la victoria',
+        text: 'Conoce al enemigo y conócete a ti mismo; en cien batallas nunca estarás en peligro. Cuando ignoras al enemigo pero te conoces a ti mismo, tus posibilidades de ganar o perder son iguales. Si ignoras tanto al enemigo como a ti mismo, es seguro que estarás en peligro en cada batalla.',
+      },
+    ],
+  },
+];
+
+const catalog = books.map((book) => ({
+  ...book,
+  pages: book.pages.map((pg) => {
+    const res = searchPhrase(pg.text);
+    const params = new URLSearchParams({ p: res.page.toString(), q: pg.text });
+    const pStr = res.page.toString();
+    return {
+      ...pg,
+      href: `/#${params.toString()}`,
+      pagePreview: `${pStr.slice(0, 14)}…${pStr.slice(-8)}`,
+    };
+  }),
+}));
+
+const moreWorks = [
+  { name: 'La Odisea (Homero, s. VIII a. C.)', desc: 'Poema épico griego sobre el regreso de Ulises a Ítaca.', q: 'Cuentame, Musa, la historia del hombre de muchos senderos, que anduvo errante muy mucho después de troya sagrada.' },
+  { name: 'La República (Platón, c. 375 a. C.)', desc: 'Diálogo filosófico sobre la justicia, la ciudad ideal y el mito de la caverna.', q: 'Imagina unos hombres en una habitación subterránea en forma de caverna con una gran abertura.' },
+  { name: 'El Lazarillo de Tormes (Anónimo, 1554)', desc: 'Obra fundacional de la novela picaresca española.', q: 'Pues sepa Vuestra Merced, ante todas cosas, que a mí llaman Lázaro de Tormes.' },
+  { name: 'Orgullo y prejuicio (Jane Austen, 1813)', desc: 'Novela clásica inglesa sobre las costumbres y el matrimonio en la época georgiana.', q: 'Es una verdad mundialmente reconocida que un hombre soltero, poseedor de una gran fortuna, necesita una esposa.' },
+  { name: 'El cuervo (Edgar Allan Poe, 1845)', desc: 'Célebre poema narrativo de terror y melancolía.', q: 'Una vez, al filo de una lúgubre medianoche, mientras débil y cansado reflexionaba.' },
+  { name: 'El origen de las especies (Charles Darwin, 1859)', desc: 'Texto fundacional de la biología evolutiva y la selección natural.', q: 'Hay grandeza en esta concepción de la vida, con sus diferentes fuerzas.' },
+  { name: 'La metamorfosis (Franz Kafka, 1915)', desc: 'Relato sobre la alienación moderna y la transformación de Gregorio Samsa.', q: 'Cuando Gregorio Samsa se despertó una mañana después de un sueño intranquilo, se encontró sobre su cama convertido en un monstruoso insecto.' },
+].map((w) => {
+  const res = searchPhrase(w.q);
+  const params = new URLSearchParams({ p: res.page.toString(), q: w.q });
+  return { ...w, href: `/#${params.toString()}` };
+});
+---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐒 Biblioteca — BabelMonkey</title>
+  <style>
+    body { margin: 20px; background: #fafafa; color: #111111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; gap: 24px; }
+    nav { width: 160px; flex-shrink: 0; }
+    main { max-width: 780px; line-height: 1.5; }
+    a { color: #0000ee; }
+    .book { display: flex; gap: 18px; border-bottom: 1px solid #d4d4d4; padding: 18px 0; align-items: flex-start; }
+    .cover { width: 130px; height: auto; flex-shrink: 0; display: block; border: 1px solid #d4d4d4; background: #ffffff; }
+    .pages { flex: 1; min-width: 0; }
+    .page-item { background: #ffffff; border: 1px solid #d4d4d4; padding: 10px 12px; margin-bottom: 8px; }
+    .page-head { font-size: 12px; color: #525252; margin-bottom: 6px; }
+    .page-body { font-size: 13px; margin: 0 0 6px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <p><strong>🐒 BabelMonkey</strong></p>
+    <p><a href="/">Inicio</a></p>
+    <p><a href="/explicacion">Explicación</a></p>
+    <p><a href="/biblioteca">Biblioteca</a></p>
+    <p><a href="/escala">Escala</a></p>
+    <p><a href="/marcadores">Marcadores</a></p>
+  </nav>
+
+  <main>
+    <h1>Biblioteca de dominio público</h1>
+    <p>En BabelMonkey existen todas las combinaciones posibles de 3.200 caracteres: eso incluye <strong>toda la literatura clásica, tratados científicos, filosofía, teatro y documentos históricos de dominio público</strong>. Aquí tienes una guía con obras célebres y sus páginas reales ya localizadas matemáticamente:</p>
+
+    {catalog.map((book) => (
+      <article class="book">
+        <img class="cover" src={book.coverUrl} alt={`Portada de ${book.title}`} width="130" />
+
+        <div class="pages">
+          <p style="margin-top:0"><strong>{book.title}</strong> — {book.author} ({book.year} · Dominio público)</p>
+          <p class="meta" style="margin:0 0 10px;">{book.summary}</p>
+          <details open={book.id === 'quijote'}>
+            <summary style="cursor:pointer; margin-bottom:8px; color:#0000ee;">Ver páginas ({book.pages.length})</summary>
+            {book.pages.map((pg) => (
+              <div class="page-item">
+                <div class="page-head">Página {pg.num} · {pg.title}</div>
+                <p class="page-body">{pg.text}</p>
+                <div class="page-head">
+                  Índice #{pg.pagePreview} · <a href={pg.href}>Abrir en BabelMonkey →</a>
+                </div>
+              </div>
+            ))}
+          </details>
+        </div>
+      </article>
+    ))}
+
+    <h2>Otras obras famosas de dominio público que puedes encontrar</h2>
+    <p>Puedes copiar cualquier fragmento de hasta 3.200 caracteres en el buscador principal, o abrir directamente estos ejemplos:</p>
+    <ul>
+      {moreWorks.map((w) => (
+        <li>
+          <strong>{w.name}</strong>: {w.desc} <a href={w.href}>Buscar en BabelMonkey →</a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,95 @@
+---
+import { PAGE_LEN, ALPHABET } from '../lib/babel';
+---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐒 Escala — BabelMonkey</title>
+  <style>
+    body { margin: 20px; background: #fafafa; color: #111111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; gap: 24px; }
+    nav { width: 160px; flex-shrink: 0; }
+    main { max-width: 720px; line-height: 1.6; }
+    a { color: #0000ee; }
+    table { border-collapse: collapse; width: 100%; background: #ffffff; margin: 12px 0 20px; }
+    th, td { border: 1px solid #d4d4d4; padding: 8px 10px; text-align: left; font-size: 13px; }
+    .box { background: #ffffff; border: 1px solid #d4d4d4; padding: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <p><strong>🐒 BabelMonkey</strong></p>
+    <p><a href="/">Inicio</a></p>
+    <p><a href="/explicacion">Explicación</a></p>
+    <p><a href="/biblioteca">Biblioteca</a></p>
+    <p><a href="/escala">Escala</a></p>
+    <p><a href="/marcadores">Marcadores</a></p>
+  </nav>
+
+  <main>
+    <h1>Escala de la Biblioteca</h1>
+    <p>Cada página de BabelMonkey tiene <strong>{PAGE_LEN.toLocaleString('es-ES')} caracteres</strong> elegidos de un alfabeto de <strong>{ALPHABET.length} símbolos</strong>. El número total de páginas posibles es <code>32<sup>3200</sup> = 2<sup>16000</sup></code>, un número de <strong>4.817 dígitos</strong>.</p>
+
+    <table>
+      <thead>
+        <tr><th>Magnitud</th><th>Orden aproximado</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Segundos desde el Big Bang (~13.800 M años)</td><td><code>~4,35 × 10<sup>17</sup></code> (18 dígitos)</td></tr>
+        <tr><td>Granos de arena en la Tierra</td><td><code>~7,5 × 10<sup>18</sup></code> (19 dígitos)</td></tr>
+        <tr><td>Átomos en el universo observable</td><td><code>~10<sup>80</sup></code> (81 dígitos)</td></tr>
+        <tr><td>Partidas posibles de ajedrez (número de Shannon)</td><td><code>~10<sup>120</sup></code> (121 dígitos)</td></tr>
+        <tr><td>Volúmenes de Planck en el universo observable</td><td><code>~10<sup>185</sup></code> (186 dígitos)</td></tr>
+        <tr><td><strong>Páginas en BabelMonkey</strong></td><td><code>~1,27 × 10<sup>4816</sup></code> (<strong>4.817 dígitos</strong>)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Calculadora de probabilidad al azar</h2>
+    <p>Escribe una frase para calcular la probabilidad de encontrarla navegando páginas al azar:</p>
+    <p><input id="phrase" type="text" size="42" placeholder="Ej: hola mundo" value="hola mundo" autocomplete="off" spellcheck="false" /></p>
+    <div class="box" id="prob-out"></div>
+  </main>
+
+  <script>
+    import { normalize, PAGE_LEN } from '../lib/babel';
+
+    const phraseEl = document.getElementById('phrase') as HTMLInputElement;
+    const outEl = document.getElementById('prob-out')!;
+
+    function update() {
+      const clean = normalize(phraseEl.value).slice(0, PAGE_LEN);
+      const n = clean.length;
+      if (n === 0) {
+        outEl.textContent = 'Escribe al menos 1 carácter.';
+        return;
+      }
+
+      // 32^n = 2^(5n)
+      const exp10 = (n * Math.log10(32));
+      const positions = PAGE_LEN - n + 1;
+      const effExp10 = exp10 - Math.log10(positions);
+      const yearsAt1BPerSec = Math.pow(10, effExp10) / (1e9 * 31557600);
+
+      const exactDenom = (32n ** BigInt(n)).toString();
+      const denomText = exactDenom.length <= 40
+        ? exactDenom
+        : `${exactDenom.slice(0, 12)}… (${exactDenom.length} dígitos)`;
+
+      const timeText = effExp10 > 300
+        ? `~10^${Math.round(effExp10 - 16.5)} años (mucho más que la edad del universo)`
+        : yearsAt1BPerSec < 1
+          ? 'menos de 1 año'
+          : `~${yearsAt1BPerSec.toExponential(2)} años`;
+
+      outEl.innerHTML =
+        `Texto normalizado: <code>"${clean}"</code> (${n} caracteres)<br>` +
+        `Combinaciones posibles de esa longitud: <strong>1 entre ${denomText}</strong> (~10<sup>${exp10.toFixed(1)}</sup>)<br>` +
+        `Tiempo medio leyendo 1.000 millones de páginas/segundo: <strong>${timeText}</strong>`;
+    }
+
+    phraseEl.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>

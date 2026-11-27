@@ -1,0 +1,42 @@
+---
+---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐒 Explicación — BabelMonkey</title>
+  <style>
+    body { margin: 20px; background: #fafafa; color: #111111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; gap: 24px; }
+    nav { width: 160px; flex-shrink: 0; }
+    main { max-width: 720px; line-height: 1.6; }
+    a { color: #0000ee; }
+  </style>
+</head>
+<body>
+  <nav>
+    <p><strong>🐒 BabelMonkey</strong></p>
+    <p><a href="/">Inicio</a></p>
+    <p><a href="/explicacion">Explicación</a></p>
+    <p><a href="/biblioteca">Biblioteca</a></p>
+    <p><a href="/escala">Escala</a></p>
+    <p><a href="/marcadores">Marcadores</a></p>
+  </nav>
+
+  <main>
+    <h1>¿Cómo funciona BabelMonkey?</h1>
+    <p><strong>BabelMonkey</strong> está inspirado en el <em>Teorema del Mono Infinito</em> y en <em>La Biblioteca de Babel</em> de Jorge Luis Borges (1941), sin bases de datos ni almacenamiento: todo se calcula al instante mediante aritmética exacta.</p>
+
+    <h2>1. El tamaño de cada página</h2>
+    <p>Cada página tiene exactamente <strong>40 renglones de 80 caracteres</strong> (<strong>3.200 caracteres</strong> por página) elegidos de un alfabeto de <strong>32 símbolos</strong> (letras minúsculas, espacio y puntuación básica). Eso equivale a <code>32<sup>3200</sup> = 2<sup>16000</sup></code> páginas posibles (~10<sup>4816</sup> páginas).</p>
+
+    <h2>2. Biyección matemática (Feistel de 4 rondas)</h2>
+    <p>Cada número de página (<code>BigInt</code> ≥ 0) se transforma en una página de 3.200 caracteres mediante una <strong>red de Feistel de 4 rondas</strong> sobre 16.000 bits, 100 % reversible: cada página corresponde a un único índice y viceversa.</p>
+
+    <h2>3. ¿Cómo funciona el buscador?</h2>
+    <p>El buscador toma cualquier frase de hasta 3.200 caracteres, la normaliza al alfabeto de 32 símbolos, rellena el resto de la página de forma determinista e invierte las 4 rondas de Feistel para obtener el número de página exacto donde esa frase aparece.</p>
+
+    <p><a href="/">← Volver al buscador</a></p>
+  </main>
+</body>
+</html>

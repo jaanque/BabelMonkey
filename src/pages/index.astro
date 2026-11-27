@@ -1,16 +1,233 @@
 ---
 ---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐒 BabelMonkey</title>
+  <style>
+    body { margin: 20px; background: #fafafa; color: #111111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; gap: 24px; }
+    nav { width: 160px; flex-shrink: 0; }
+    main { max-width: 720px; min-width: 0; }
+    a { color: #0000ee; }
+    pre { background: #ffffff; border: 1px solid #d4d4d4; padding: 12px; white-space: pre; overflow-x: auto; line-height: 1.4; }
+    mark { background: #fef08a; }
+    #page-num { font-size: 12px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <nav>
+    <p><strong>🐒 BabelMonkey</strong></p>
+    <p><a href="/">Inicio</a></p>
+    <p><a href="/explicacion">Explicación</a></p>
+    <p><a href="/biblioteca">Biblioteca</a></p>
+    <p><a href="/escala">Escala</a></p>
+    <p><a href="/marcadores">Marcadores</a></p>
+  </nav>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <main>
+    <p>
+      <input id="search" type="search" size="40" placeholder="Buscar frase (hasta 3.200 caracteres)…" autocomplete="off" spellcheck="false" autofocus />
+      <a href="#" id="btn-clear">Limpiar</a> ·
+      <a href="#" id="btn-copy">Copiar enlace</a> ·
+      <a href="#" id="btn-save">Guardar marcador</a>
+    </p>
+
+    <p>
+      <a href="#" id="btn-prev">← Anterior</a> ·
+      <a href="#" id="btn-next">Siguiente →</a> ·
+      <a href="#" id="btn-rand">Aleatoria</a> ·
+      <input id="goto" type="text" inputmode="numeric" size="14" placeholder="Ir a página #" autocomplete="off" spellcheck="false" />
+      <a href="#" id="btn-goto">Ir</a>
+    </p>
+
+    <p id="page-num"></p>
+    <pre id="page-text"></pre>
+  </main>
+
+  <script>
+    import { pageToText, searchPhrase, LINE_LEN, PAGE_LEN } from '../lib/babel';
+
+    const searchEl = document.getElementById('search') as HTMLInputElement;
+    const gotoEl = document.getElementById('goto') as HTMLInputElement;
+    const pageTextEl = document.getElementById('page-text')!;
+    const pageNumEl = document.getElementById('page-num')!;
+    const btnCopy = document.getElementById('btn-copy')!;
+    const btnSave = document.getElementById('btn-save')!;
+    const btnClear = document.getElementById('btn-clear')!;
+    const btnGoto = document.getElementById('btn-goto')!;
+    const btnPrev = document.getElementById('btn-prev')!;
+    const btnNext = document.getElementById('btn-next')!;
+    const btnRand = document.getElementById('btn-rand')!;
+
+    let currentPage = 0n;
+    let matchOffset = 0;
+    let matchLength = 0;
+
+    function formatLines(text: string, start: number, len: number) {
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < PAGE_LEN; i += LINE_LEN) {
+        const lineEnd = i + LINE_LEN;
+        if (len > 0 && start < lineEnd && start + len > i) {
+          const s = Math.max(start, i);
+          const e = Math.min(start + len, lineEnd);
+          if (s > i) frag.appendChild(document.createTextNode(text.slice(i, s)));
+          const m = document.createElement('mark');
+          m.textContent = text.slice(s, e);
+          frag.appendChild(m);
+          if (e < lineEnd) frag.appendChild(document.createTextNode(text.slice(e, lineEnd)));
+        } else {
+          frag.appendChild(document.createTextNode(text.slice(i, lineEnd)));
+        }
+        if (lineEnd < PAGE_LEN) frag.appendChild(document.createTextNode('\n'));
+      }
+      pageTextEl.replaceChildren(frag);
+    }
+
+    function render() {
+      const text = pageToText(currentPage);
+      formatLines(text, matchOffset, matchLength);
+      pageNumEl.textContent = `Página #${currentPage.toString()}`;
+    }
+
+    function syncHash() {
+      const params = new URLSearchParams();
+      params.set('p', currentPage.toString());
+      if (searchEl.value) params.set('q', searchEl.value);
+      history.replaceState(null, '', '#' + params.toString());
+    }
+
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value;
+      if (!q) {
+        matchOffset = 0;
+        matchLength = 0;
+        render();
+        syncHash();
+        return;
+      }
+      const res = searchPhrase(q);
+      currentPage = res.page;
+      matchOffset = res.offset;
+      matchLength = res.length;
+      render();
+      syncHash();
+    });
+
+    function goToInput() {
+      const digits = gotoEl.value.replace(/\D+/g, '');
+      if (!digits) return;
+      searchEl.value = '';
+      currentPage = BigInt(digits);
+      matchOffset = 0;
+      matchLength = 0;
+      render();
+      syncHash();
+    }
+
+    gotoEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        goToInput();
+      }
+    });
+
+    btnGoto.addEventListener('click', (e) => {
+      e.preventDefault();
+      goToInput();
+    });
+
+    btnClear.addEventListener('click', (e) => {
+      e.preventDefault();
+      searchEl.value = '';
+      gotoEl.value = '';
+      currentPage = 0n;
+      matchOffset = 0;
+      matchLength = 0;
+      render();
+      syncHash();
+      searchEl.focus();
+    });
+
+    btnPrev.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentPage > 0n) {
+        currentPage -= 1n;
+        matchOffset = 0;
+        matchLength = 0;
+        render();
+        syncHash();
+      }
+    });
+
+    btnNext.addEventListener('click', (e) => {
+      e.preventDefault();
+      currentPage += 1n;
+      matchOffset = 0;
+      matchLength = 0;
+      render();
+      syncHash();
+    });
+
+    btnRand.addEventListener('click', (e) => {
+      e.preventDefault();
+      const bytes = new Uint32Array(32);
+      crypto.getRandomValues(bytes);
+      let r = 0n;
+      for (const b of bytes) r = (r << 32n) | BigInt(b);
+      searchEl.value = '';
+      currentPage = r;
+      matchOffset = 0;
+      matchLength = 0;
+      render();
+      syncHash();
+    });
+
+    btnCopy.addEventListener('click', (e) => {
+      e.preventDefault();
+      syncHash();
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        btnCopy.textContent = '✓ Copiado';
+        setTimeout(() => { btnCopy.textContent = 'Copiar enlace'; }, 1400);
+      });
+    });
+
+    btnSave.addEventListener('click', (e) => {
+      e.preventDefault();
+      const key = 'babelmonkey_bookmarks';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      const snippet = pageToText(currentPage).slice(0, 80);
+      existing.unshift({
+        id: String(Date.now()),
+        page: currentPage.toString(),
+        query: searchEl.value,
+        snippet,
+        note: '',
+        savedAt: new Date().toLocaleString('es-ES'),
+      });
+      localStorage.setItem(key, JSON.stringify(existing.slice(0, 100)));
+      btnSave.textContent = '✓ Guardado';
+      setTimeout(() => { btnSave.textContent = 'Guardar marcador'; }, 1400);
+    });
+
+    const raw = window.location.hash.slice(1);
+    if (raw) {
+      const params = new URLSearchParams(raw);
+      const q = params.get('q');
+      const p = params.get('p');
+      if (q) {
+        searchEl.value = q;
+        const res = searchPhrase(q);
+        currentPage = res.page;
+        matchOffset = res.offset;
+        matchLength = res.length;
+      } else if (p && /^\d+$/.test(p)) {
+        currentPage = BigInt(p);
+      }
+    }
+
+    render();
+  </script>
+</body>
 </html>

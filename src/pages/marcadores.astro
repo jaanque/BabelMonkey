@@ -1,0 +1,128 @@
+---
+---
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐒</text></svg>" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🐒 Marcadores — BabelMonkey</title>
+  <style>
+    body { margin: 20px; background: #fafafa; color: #111111; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; display: flex; gap: 24px; }
+    nav { width: 160px; flex-shrink: 0; }
+    main { max-width: 720px; min-width: 0; line-height: 1.5; }
+    a { color: #0000ee; }
+    .bm { background: #ffffff; border: 1px solid #d4d4d4; padding: 10px 12px; margin-bottom: 10px; }
+    .meta { font-size: 12px; color: #525252; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <nav>
+    <p><strong>🐒 BabelMonkey</strong></p>
+    <p><a href="/">Inicio</a></p>
+    <p><a href="/explicacion">Explicación</a></p>
+    <p><a href="/biblioteca">Biblioteca</a></p>
+    <p><a href="/escala">Escala</a></p>
+    <p><a href="/marcadores">Marcadores</a></p>
+  </nav>
+
+  <main>
+    <h1>Marcadores</h1>
+    <p>Páginas guardadas en tu navegador (<code>localStorage</code>). Pulsa <strong>Guardar marcador</strong> en <a href="/">Inicio</a> para añadir una página aquí.</p>
+    <p><a href="#" id="btn-clear-all">Borrar todos</a></p>
+    <div id="list"></div>
+  </main>
+
+  <script>
+    interface Bookmark {
+      id: string;
+      page: string;
+      query: string;
+      snippet: string;
+      note: string;
+      savedAt: string;
+    }
+
+    const STORAGE_KEY = 'babelmonkey_bookmarks';
+    const listEl = document.getElementById('list')!;
+    const clearAllEl = document.getElementById('btn-clear-all')!;
+
+    function load(): Bookmark[] {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function save(items: Bookmark[]) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function render() {
+      const items = load();
+      if (items.length === 0) {
+        listEl.innerHTML = '<p class="meta">Todavía no tienes marcadores guardados.</p>';
+        return;
+      }
+
+      listEl.replaceChildren(...items.map((item) => {
+        const card = document.createElement('div');
+        card.className = 'bm';
+
+        const params = new URLSearchParams({ p: item.page });
+        if (item.query) params.set('q', item.query);
+        const pLabel = item.page.length > 36
+          ? `#${item.page.slice(0, 18)}…${item.page.slice(-10)}`
+          : `#${item.page}`;
+
+        const header = document.createElement('div');
+        header.className = 'meta';
+        const openLink = document.createElement('a');
+        openLink.href = `/#${params.toString()}`;
+        openLink.textContent = 'Abrir página';
+
+        const delLink = document.createElement('a');
+        delLink.href = '#';
+        delLink.textContent = 'Eliminar';
+        delLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          save(load().filter((x) => x.id !== item.id));
+          render();
+        });
+
+        header.append(
+          document.createTextNode(`Página ${pLabel} · ${item.savedAt} · `),
+          openLink,
+          document.createTextNode(' · '),
+          delLink,
+        );
+
+        const body = document.createElement('p');
+        body.style.margin = '6px 0';
+        body.textContent = item.query ? `Búsqueda: "${item.query}"` : item.snippet;
+
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text';
+        noteInput.size = 48;
+        noteInput.placeholder = 'Añadir nota personal…';
+        noteInput.value = item.note || '';
+        noteInput.addEventListener('input', () => {
+          const updated = load().map((x) => x.id === item.id ? { ...x, note: noteInput.value } : x);
+          save(updated);
+        });
+
+        card.append(header, body, noteInput);
+        return card;
+      }));
+    }
+
+    clearAllEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      save([]);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
